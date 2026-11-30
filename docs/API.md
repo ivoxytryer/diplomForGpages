@@ -1165,7 +1165,7 @@ type HrEventType = 'hire' | 'transfer' | 'promotion' | 'dismissal' | 'salary_cha
 | `GET /tasks` | ✓ | ✓ | ✓ | только свои |
 | `POST/PATCH/DELETE /tasks` | ✓ | — | ✓ только по своим проектам | `PATCH` только свои `status`/`postpone` |
 | `GET /timesheet` | ✓ | ✓ | ✓ (своя область) | только себя |
-| `PATCH /timesheet/{employeeId}/{date}` | ✓ (в т.ч. после утверждения) | ✓ | — | — |
+| `PATCH /timesheet/{employeeId}/{date}` | ✓ (в т.ч. после утверждения) | ✓ (кроме своего) | — | — |
 | `PATCH /timesheet/{employeeId}/status` | ✓ | ✓ (кроме своего) | ✓ (своя зона, кроме своего) | — |
 | `GET/POST/PATCH/DELETE /absences` | ✓ | ✓ | ✓ чтение — своя область; заявки — только свои | только свои |
 | `PATCH /absences/{id}/status` | ✓ | ✓ | ✓ (своя зона) | — |
@@ -1177,11 +1177,13 @@ type HrEventType = 'hire' | 'transfer' | 'promotion' | 'dismissal' | 'salary_cha
 | `POST /auth/change-password` | ✓ | ✓ | ✓ | ✓ |
 | `GET /audit` | ✓ | — | — | — |
 
-\* Редактировать табель может только HR/руководитель/администратор; сотрудник видит его в режиме просмотра.
+\* Правка отметок табеля — `admin` и `hr` (HR не правит собственный); утверждение —
+`admin`, `hr` и `manager` (кроме собственного). Сотрудник видит только свой табель.
 
 Рекомендуемая серверная логика скоупинга:
-- `manager` — фильтр по `departmentId` его карточки сотрудника для чтения; проекты,
-  назначения и задачи — только там, где он `project.managerId`;
+- `manager` — чтение сотрудников своего подразделения (с дочерними), подразделений,
+  где он `headId`, и команд своих проектов; согласование табеля и отсутствий — только
+  в зоне подразделения; проекты, назначения и задачи — только там, где он `project.managerId`;
 - `employee` — принудительный `employeeId = current_user.employeeId`, иначе `403`;
   для `/tasks` это означает только собственные задачи и только `status`/`postpone` в `PATCH`;
 - любые попытки чтения чужих данных — `403 Forbidden`.

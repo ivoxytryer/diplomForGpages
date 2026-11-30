@@ -317,7 +317,11 @@ export function TimesheetPage() {
                         const weekend = calendarDay.kind === 'weekend';
                         const nonWorking = calendarDay.kind !== 'workday' && calendarDay.kind !== 'shortened' && calendarDay.kind !== 'working_saturday';
                         const editable =
-                          canEdit && !outsidePeriod && !locked && (!nonWorking || user?.role === 'admin');
+                          canEdit &&
+                          !outsidePeriod &&
+                          !locked &&
+                          (!nonWorking || user?.role === 'admin') &&
+                          !(user?.role === 'hr' && row.employeeId === user.employeeId);
                         return (
                           <td
                             key={cell.date}

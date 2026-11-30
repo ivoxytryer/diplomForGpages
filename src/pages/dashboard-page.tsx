@@ -188,8 +188,12 @@ export function DashboardPage() {
             <div className="space-y-4 xl:col-span-2">
               <Card>
                 <CardHeader
-                  title="Численность по подразделениям"
-                  description="Активные сотрудники без уволенных"
+                  title="Сотрудники по подразделениям"
+                  description={
+                    user?.role === 'manager'
+                      ? 'Ваше подразделение, дочерние отделы и участники ваших проектов'
+                      : 'Активные сотрудники без уволенных'
+                  }
                 />
                 <CardContent className="pt-1">
                   <div className="h-[260px] w-full">

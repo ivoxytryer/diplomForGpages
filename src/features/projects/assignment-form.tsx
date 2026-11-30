@@ -67,6 +67,13 @@ export function AssignmentForm({ open, onClose, projectId, employeeId, assignmen
   const fixedProject = assignment?.projectId ?? projectId;
   const fixedEmployee = assignment?.employeeId ?? employeeId;
   const today = todayISO();
+  const availableProjects = useMemo(
+    () =>
+      user?.role === 'manager'
+        ? projects.filter((project) => project.managerId === user.employeeId)
+        : projects,
+    [projects, user?.employeeId, user?.role],
+  );
 
   // Пик загрузки за период назначения: совпадает с проверкой на сервере,
   // поэтому будущие пересекающиеся назначения тоже учитываются.
@@ -247,7 +254,7 @@ export function AssignmentForm({ open, onClose, projectId, employeeId, assignmen
               onChange={(event) => setValues((prev) => ({ ...prev, projectId: event.target.value }))}
             >
               <option value="">Выберите проект</option>
-              {projects.map((project) => (
+              {availableProjects.map((project) => (
                 <option key={project.id} value={project.id}>
                   {project.name}
                 </option>

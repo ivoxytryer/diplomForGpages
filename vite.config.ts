@@ -15,5 +15,12 @@ export default defineConfig({
   server: {
     port: 5173,
     open: false,
+    proxy: {
+      // При VITE_USE_MOCKS=false фронтенд ходит на реальный FastAPI через Vite.
+      '/api/v1': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+    },
   },
 });

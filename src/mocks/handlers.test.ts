@@ -1715,6 +1715,19 @@ describe('уточнённые права HR', () => {
     ).toBe(200);
   });
 
+  it('HR не правит собственный табель, но администратор может', async () => {
+    const hr = await login('hr@hr.local');
+    const admin = await login('admin@hr.local');
+    const date = `${monthKey()}-20`;
+
+    expect(
+      (await call('PATCH', `/timesheet/e002/${date}`, { code: 'Я', hours: 8 }, hr.token)).status,
+    ).toBe(403);
+    expect(
+      (await call('PATCH', `/timesheet/e002/${date}`, { code: 'Я', hours: 8 }, admin.token)).status,
+    ).toBe(200);
+  });
+
   it('не утверждает собственный табель, кроме администратора', async () => {
     const hr = await login('hr@hr.local');
     const manager = await login('manager@hr.local');

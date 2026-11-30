@@ -79,6 +79,9 @@ export const timesheetHandlers = [
     const employeeId = String(params.employeeId);
     const employee = db.employees.find((item) => item.id === employeeId);
     if (!employee) return notFound('Сотрудник не найден');
+    if (user.role === 'hr' && user.employeeId === employeeId) {
+      return forbidden('Свой табель правит только администратор');
+    }
     if (date < employee.hireDate) {
       return badRequest('Нельзя отмечать дни раньше даты приёма сотрудника');
     }
