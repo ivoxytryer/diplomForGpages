@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, ArrowUpDown, Eye, Pencil, Plus, RotateCcw, Trash2, Users } from 'lucide-react';
+import { ArrowDown, ArrowUp, Eye, Pencil, Plus, RotateCcw, Trash2, Users } from 'lucide-react';
 import { api } from '@/shared/api';
 import type { Employee, EmployeeStatus } from '@/shared/types';
 import { useAuthStore } from '@/features/auth/auth-store';
@@ -98,7 +98,7 @@ export function EmployeesPage() {
   };
 
   const sortIcon = (column: SortBy) => {
-    if (sortBy !== column) return <ArrowUpDown className="size-3.5 opacity-50" />;
+    if (sortBy !== column) return null;
     return sortDir === 'asc' ? <ArrowUp className="size-3.5" /> : <ArrowDown className="size-3.5" />;
   };
 
@@ -230,11 +230,7 @@ export function EmployeesPage() {
             <Table>
               <THead>
                 <tr>
-                  <TH>
-                    <button type="button" className="flex items-center gap-1" onClick={() => toggleSort('name')}>
-                      Сотрудник {sortIcon('name')}
-                    </button>
-                  </TH>
+                  <TH>Сотрудник</TH>
                   <TH>Должность / подразделение</TH>
                   <TH>Статус</TH>
                   <TH>
