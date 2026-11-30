@@ -1103,11 +1103,44 @@ describe('команда проектов', () => {
     );
     expect(response.status).toBe(403);
   });
+
+  it('руководитель не добавляет сотрудника из чужого подразделения', async () => {
+    const manager = await login('manager@hr.local');
+    const response = await call(
+      'POST',
+      '/assignments',
+      {
+        projectId: 'pr1',
+        employeeId: 'e012',
+        projectRole: 'Участник',
+        allocation: 10,
+        startDate: todayISO(),
+      },
+      manager.token,
+    );
+    expect(response.status).toBe(403);
+  });
 });
 
 describe('область руководителя', () => {
   it('список, табель и отсутствия покрывают команды проектов и совпадают с дашбордом', async () => {
+    const admin = await login('admin@hr.local');
     const manager = await login('manager@hr.local');
+
+    // Межотдельное назначение оформляет админ; менеджер только видит его в команде.
+    const crossDepartment = await call(
+      'POST',
+      '/assignments',
+      {
+        projectId: 'pr1',
+        employeeId: 'e012',
+        projectRole: 'Участник',
+        allocation: 10,
+        startDate: todayISO(),
+      },
+      admin.token,
+    );
+    expect(crossDepartment.status).toBe(201);
 
     const page = (await call('GET', '/employees?pageSize=500', undefined, manager.token))
       .data as { items: Record<string, unknown>[] };
@@ -1134,6 +1167,21 @@ describe('область руководителя', () => {
   it('команду проекта из другого подразделения видит, но не согласует', async () => {
     const admin = await login('admin@hr.local');
     const manager = await login('manager@hr.local');
+
+    const crossDepartment = await call(
+      'POST',
+      '/assignments',
+      {
+        projectId: 'pr1',
+        employeeId: 'e012',
+        projectRole: 'Участник',
+        allocation: 10,
+        startDate: todayISO(),
+      },
+      admin.token,
+    );
+    expect(crossDepartment.status).toBe(201);
+
     const start = dayjs().add(5, 'month').startOf('month').add(9, 'day').format('YYYY-MM-DD');
 
     const created = await call(

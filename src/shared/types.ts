@@ -356,6 +356,8 @@ export interface Db {
   /** userId → непрозрачный хеш пароля (в моке — демонстрационный). */
   passwordHashes: Record<string, string>;
   seededAt: string;
+  /** Версия демо-данных для одноразовых миграций localStorage. */
+  demoRevision?: number;
 }
 
 export interface Paginated<T> {

@@ -1,5 +1,5 @@
 import { loadDb, saveDb } from '../db';
-import { assignmentFields, assignmentPeakLoad, dataScopeEmployeeIds, nextId, pickFields, pushAudit, validateOverload } from '../domain';
+import { assignmentFields, assignmentPeakLoad, dataScopeEmployeeIds, nextId, pickFields, pushAudit, scopeEmployeeIds, validateOverload } from '../domain';
 import { BASE, authUser, str } from './context';
 import { badRequest, forbidden, notFound, unauthorized } from './http';
 import { can } from '@/shared/lib/permissions';
@@ -50,6 +50,9 @@ export const assignmentHandlers = [
     if (!employee) return notFound('Сотрудник не найден');
     if (employee.status === 'dismissed') {
       return badRequest('Нельзя назначить на проект уволенного сотрудника');
+    }
+    if (user.role === 'manager' && !scopeEmployeeIds(db, user).has(employee.id)) {
+      return forbidden('Можно назначать только сотрудников своей области видимости');
     }
     if (!Number.isFinite(body.allocation) || body.allocation < 0 || body.allocation > 100) {
       return badRequest('Загрузка должна быть от 0 до 100%');
@@ -135,6 +138,9 @@ export const assignmentHandlers = [
     if (!targetEmployee) return notFound('Сотрудник не найден');
     if (targetEmployee.status === 'dismissed') {
       return badRequest('Нельзя назначить на проект уволенного сотрудника');
+    }
+    if (user.role === 'manager' && !scopeEmployeeIds(db, user).has(targetEmployee.id)) {
+      return forbidden('Можно назначать только сотрудников своей области видимости');
     }
     if (
       db.assignments.some(

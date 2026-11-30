@@ -17,6 +17,7 @@ import { absenceEventType, timesheetCodes } from '@/shared/lib/meta';
 import { absenceDayBreakdown } from '@/shared/lib/absences';
 import { todayISO } from '@/shared/lib/utils';
 import { resolveEmployeeStatus } from './domain/absences';
+import { managerScopeDepartmentIds } from './domain/scoping';
 import {
   ABSENCE_STATUSES,
   ABSENCE_TYPES,
@@ -30,6 +31,8 @@ import {
 
 const STORAGE_KEY = 'hr-system-db-v1';
 const DEMO_PASSWORD = 'demo1234';
+/** Версия правил демо-данных для одноразовой чистки localStorage. */
+const DEMO_REVISION = 2;
 
 function oneOf<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
   return typeof value === 'string' && (allowed as readonly string[]).includes(value)
@@ -145,6 +148,23 @@ function migrate(db: Db): Db {
       changed = true;
     }
   });
+
+  // Демо-команды должны собираться по правилам руководителя проекта:
+  // только сотрудники его подразделения, дочерних и руководимых отделов.
+  // Один раз чистим старые localStorage-базы, куда админ добавлял людей
+  // из бухгалтерии, HR и других чужих подразделений.
+  if ((db.demoRevision ?? 0) < DEMO_REVISION) {
+    const projectById = new Map(db.projects.map((project) => [project.id, project]));
+    const employeeById = new Map(db.employees.map((employee) => [employee.id, employee]));
+    db.assignments = db.assignments.filter((assignment) => {
+      const project = projectById.get(assignment.projectId);
+      const employee = employeeById.get(assignment.employeeId);
+      if (!project?.managerId || !employee) return true;
+      return managerScopeDepartmentIds(db, project.managerId).has(employee.departmentId);
+    });
+    db.demoRevision = DEMO_REVISION;
+    changed = true;
+  }
 
   // В старых демо-данных встречались коды и статусы, которых уже нет в схеме.
   // Нормализуем их один раз при загрузке, чтобы экраны не падали на справочниках.

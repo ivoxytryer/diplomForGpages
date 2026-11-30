@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { calculateLoad } from '@/shared/lib/workload';
 import { todayISO } from '@/shared/lib/utils';
 import { createSeed } from './data';
+import { managerScopeDepartmentIds } from './domain/scoping';
 
 const db = createSeed();
 
@@ -71,6 +72,19 @@ describe('seed data integrity', () => {
     db.projectTasks.forEach((task) => {
       expect(projectIds.has(task.projectId)).toBe(true);
       expect(employeeIds.has(task.employeeId)).toBe(true);
+    });
+  });
+
+  it('собирает команды только из области видимости руководителя проекта', () => {
+    db.assignments.forEach((assignment) => {
+      const project = db.projects.find((item) => item.id === assignment.projectId);
+      const employee = db.employees.find((item) => item.id === assignment.employeeId);
+      expect(project?.managerId).toBeTruthy();
+      const scope = managerScopeDepartmentIds(db, project!.managerId as string);
+      expect(
+        scope.has(employee!.departmentId),
+        `${assignment.employeeId} не входит в область ${project!.id}`,
+      ).toBe(true);
     });
   });
 
