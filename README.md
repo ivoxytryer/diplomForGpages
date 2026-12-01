@@ -13,7 +13,7 @@ SPA на **React 19 + TypeScript + Vite 6** для кадрового учёта
 ## Быстрый старт
 
 ```bash
-cd C:\Users\n\Desktop\hr-system
+cd C:\Users\n\Desktop\diplomGitHUb\diplomForGpages
 npm install
 npm run dev
 ```
@@ -350,3 +350,21 @@ npm run preview
 Результат — `dist/`. Для SPA настройте fallback на `index.html` (history API).
 Если планируете оставить моки в production-демо, файл `public/mockServiceWorker.js`
 должен быть доступен по корню сайта; иначе соберите с `VITE_USE_MOCKS=false`.
+
+## Публикация на GitHub Pages
+
+- Репозиторий: <https://github.com/ivoxytryer/diplomForGpages>
+- Демо: <https://ivoxytryer.github.io/diplomForGpages/>
+
+Деплой автоматический: push в `main` запускает
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Workflow собирает
+приложение с `VITE_BASE=/diplomForGpages/`, копирует `dist/index.html` в `dist/404.html`
+(SPA-fallback для прямых ссылок) и публикует `dist` через GitHub Pages.
+
+Локально production-сборку с тем же base-path можно проверить так (PowerShell):
+
+```powershell
+$env:VITE_BASE='/diplomForGpages/'
+npm run build
+npm run preview
+```

@@ -657,6 +657,25 @@ export function seedProjectTasks(): ProjectTask[] {
   }));
 }
 
+/**
+ * Короткая командировка или отгул может попасть только на выходные.
+ * Сдвигаем такой период вперёд, чтобы в демо-данных не появлялось
+ * отсутствие с нулевым количеством дней.
+ */
+function ensureWorkingRange(
+  type: Absence['type'],
+  start: dayjs.Dayjs,
+  end: dayjs.Dayjs,
+) {
+  let nextStart = start;
+  let nextEnd = end;
+  while (absenceDayBreakdown(type, D(nextStart), D(nextEnd)).days === 0) {
+    nextStart = nextStart.add(1, 'day');
+    nextEnd = nextEnd.add(1, 'day');
+  }
+  return { start: nextStart, end: nextEnd };
+}
+
 function seedAbsences(): Absence[] {
   const monthStart = now.startOf('month');
 
@@ -681,8 +700,9 @@ function seedAbsences(): Absence[] {
   ];
 
   return raw.map((item, index) => {
-    const startDate = D(item.start);
-    const endDate = D(item.end);
+    const range = ensureWorkingRange(item.type, item.start, item.end);
+    const startDate = D(range.start);
+    const endDate = D(range.end);
     const breakdown = absenceDayBreakdown(item.type, startDate, endDate);
     return {
       id: `ab${String(index + 1).padStart(3, '0')}`,
@@ -693,11 +713,11 @@ function seedAbsences(): Absence[] {
       ...breakdown,
       status: item.status,
       reason: item.reason,
-      createdAt: D(item.start.subtract(10, 'day')),
+      createdAt: D(range.start.subtract(10, 'day')),
       approvedBy: item.status === 'approved' ? 'e002' : null,
       confirmedAt:
         item.type === 'sick' && item.status === 'approved'
-          ? D(item.start)
+          ? D(range.start)
           : null,
       confirmedBy:
         item.type === 'sick' && item.status === 'approved' ? 'e002' : null,

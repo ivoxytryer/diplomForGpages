@@ -14,8 +14,8 @@ blur — is explicitly rejected.
 
 Two themes with the same hierarchy:
 
-- **Dark (default):** true black ground `#070707`, near-black surfaces `#0c0c0c`
-  and `#151515`, bone text `#f2efe8`.
+- **Dark (default):** near-black ground `#0b0b0b`, surfaces `#131313`
+  and `#1c1c1c`, bone text `#f1eee7`.
 - **Light:** warm paper `#f1f0ec`, off-white surfaces `#fbfaf7`, ink `#171816`.
 
 No colored theme accents. `primary` is ink in light and bone in dark; colour is

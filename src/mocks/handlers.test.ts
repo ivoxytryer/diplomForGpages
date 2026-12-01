@@ -4,7 +4,8 @@ import dayjs from 'dayjs';
 import { handlers } from './handlers';
 import { MemoryStorage } from '@/test/memory-storage';
 import type { OrgStructureNode } from '@/shared/types';
-import { monthKey, todayISO } from '@/shared/lib/utils';
+import { monthKey, datesOfMonth, todayISO } from '@/shared/lib/utils';
+import { isWorkingDay } from '@/shared/lib/calendar';
 
 const BASE = 'http://localhost/api/v1';
 
@@ -555,8 +556,11 @@ describe('отсутствия и статус сотрудника', () => {
 
   it('запрещает пересекающиеся заявки', async () => {
     const admin = await login('admin@hr.local');
-    const today = todayISO();
-    const end = dayjs(today).add(3, 'day').format('YYYY-MM-DD');
+    // Даты вне засеянных отпусков/больничных: демо-данные занимают только
+    // текущий и следующий месяц, поэтому берём период через полгода.
+    const start = dayjs().add(6, 'month').startOf('month').add(3, 'day');
+    const today = start.format('YYYY-MM-DD');
+    const end = start.add(3, 'day').format('YYYY-MM-DD');
     const first = await call(
       'POST',
       '/absences',
@@ -607,7 +611,9 @@ describe('уведомления и остатки отпусков', () => {
 
   it('считает остаток отпуска и не даёт превысить его', async () => {
     const employee = await login('employee@hr.local');
-    const year = Number(todayISO().slice(0, 4)) + 1;
+    // Через два года заведомо нет засеянных отпусков, поэтому доступен
+    // полный годовой лимит.
+    const year = Number(todayISO().slice(0, 4)) + 2;
     const balances = asArray(
       (
         await call(
@@ -1750,7 +1756,9 @@ describe('уточнённые права HR', () => {
     const hr = await login('hr@hr.local');
     const admin = await login('admin@hr.local');
     const month = monthKey();
-    const date = `${month}-20`;
+    // Берём гарантированно рабочий день: 20-е число может быть субботой
+    // или воскресеньем, а HR не может ставить явку в нерабочий день.
+    const date = datesOfMonth(month).find(isWorkingDay)!;
 
     expect(
       (await call('PATCH', `/timesheet/e004/${date}`, { code: 'Я', hours: 8 }, hr.token)).status,

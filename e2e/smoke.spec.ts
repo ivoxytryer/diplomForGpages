@@ -65,7 +65,33 @@ test('роли: разрешённые и запрещённые разделы'
   await expect(page).toHaveURL(/\/me$/);
 });
 
-test('manager: видит команды проектов из других подразделений', async ({ page }) => {
+test('manager: видит команду проекта из другого подразделения', async ({ page }) => {
+  // Межотдельное назначение оформляет администратор: руководитель проекта
+  // не может сам добавить сотрудника из чужого подразделения.
+  await login(page, 'admin@hr.local');
+  const assignmentStatus = await page.evaluate(async () => {
+    const stored = JSON.parse(localStorage.getItem('hr-auth') ?? '{}') as {
+      state?: { token?: string };
+    };
+    const response = await fetch('/api/v1/assignments', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(stored.state?.token ? { Authorization: `Bearer ${stored.state.token}` } : {}),
+      },
+      body: JSON.stringify({
+        projectId: 'pr1',
+        employeeId: 'e012',
+        projectRole: 'Участник',
+        allocation: 10,
+        startDate: new Date().toLocaleDateString('sv-SE'),
+      }),
+    });
+    return response.status;
+  });
+  expect(assignmentStatus).toBe(201);
+
+  await logout(page);
   await login(page, 'manager@hr.local');
   await page.goto('/employees');
 
@@ -258,7 +284,7 @@ test('admin: изменение оклада сразу появляется в 
   await expect(dialog).toBeVisible();
 
   await dialog.getByLabel('Тип события').selectOption('salary_change');
-  await dialog.getByLabel('Дата *').fill('2026-11-26');
+  await dialog.getByLabel('Дата *').fill(new Date().toLocaleDateString('sv-SE'));
   await dialog.getByLabel('Заголовок *').fill('Смоук: изменение оклада');
   await dialog.getByLabel('Новый оклад, ₽').fill('185000');
   await dialog.getByLabel('Комментарий').fill('Проверка обновления истории');

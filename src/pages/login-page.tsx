@@ -16,6 +16,7 @@ const demoAccounts: { email: string; role: Role; name: string }[] = [
   { email: 'hr@hr.local', role: 'hr', name: 'Мария Смирнова' },
   { email: 'manager@hr.local', role: 'manager', name: 'Дмитрий Кузнецов' },
   { email: 'employee@hr.local', role: 'employee', name: 'Анна Попова' },
+  { email: 'sales@hr.local', role: 'manager', name: 'Сергей Волков' },
 ];
 
 export function LoginPage() {

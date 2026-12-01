@@ -1,7 +1,7 @@
 # API-контракт для FastAPI
 
 Документ описывает HTTP-контракт, который ожидает фронтенд `hr-system`.
-Сейчас его реализует мок-сервер MSW (`src/mocks/handlers.ts`), но URL, параметры,
+Сейчас его реализует мок-сервер MSW (`src/mocks/handlers/*.ts`), но URL, параметры,
 тела запросов и ответы совпадают с тем, что должен отдавать реальный бэкенд.
 
 - **Базовый префикс:** `/api/v1` (настраивается через `VITE_API_URL`)
@@ -659,8 +659,10 @@ Email должен быть уникален. Если email учётной за
 
 Дата должна быть реальной датой `YYYY-MM-DD` (30 февраля отклоняется). Если дата
 раньше `hireDate` сотрудника или позже `dismissalDate`, возвращается `400`; код `—`
-вручную выставить нельзя. Если табель за этот месяц уже утверждён (`approved`), изменения
-запрещены — сначала верните статус в `draft` или `submitted`.
+вручную выставить нельзя. Если табель за этот месяц уже утверждён (`approved`),
+изменения запрещены всем, кроме `admin`: администратор может внести аварийную правку,
+она помечается в аудите. HR и manager должны сначала вернуть статус в `draft` или
+`submitted`.
 
 ### `PATCH /timesheet/{employeeId}/status`
 
@@ -1156,10 +1158,10 @@ type HrEventType = 'hire' | 'transfer' | 'promotion' | 'dismissal' | 'salary_cha
 | `POST/PATCH /employees` | ✓ | ✓ | — | — |
 | `DELETE /employees` | ✓ | — | — | — |
 | Поле `salary` в ответах о сотрудниках | ✓ все | ✓ все | ✓ только свой | ✓ только свой |
-| `GET /departments`, `GET /positions` | ✓ | ✓ | ✓ (для форм) | — |
+| `GET /departments`, `GET /positions` | ✓ | ✓ | ✓ (справочник для форм) | ✓ (справочник; оклады должностей скрыты) |
 | `GET /org/structure` | ✓ | ✓ | ✓ (своя область) | — |
 | `POST/PATCH/DELETE /departments`, `/positions` | ✓ | ✓ | — | — |
-| `GET /projects`, `GET /projects/{id}` | ✓ | ✓ | ✓ | — |
+| `GET /projects`, `GET /projects/{id}` | ✓ | ✓ | ✓ | ✓ (только свои проекты) |
 | `POST /projects` | ✓ | ✓ | ✓ (только с собой руководителем) | — |
 | `PATCH /projects/{id}` | ✓ любой | ✓ любой | ✓ только свой проект; может передать руководителя | — |
 | `DELETE /projects/{id}` | ✓ | ✓ | — | — |
@@ -1226,7 +1228,7 @@ type HrEventType = 'hire' | 'transfer' | 'promotion' | 'dismissal' | 'salary_cha
 | `src/shared/types.ts` | Все модели, payload-типы и query-параметры |
 | `src/shared/api/index.ts` | Фактические URL и методы axios |
 | `src/shared/api/client.ts` | Базовый URL, Bearer-токен, обработка `401`/ошибок |
-| `src/mocks/handlers.ts` | Эталонное поведение мок-бэкенда |
+| `src/mocks/handlers/*.ts` | Эталонное поведение мок-бэкенда |
 | `src/shared/lib/tasks.ts` | Перенос задач на следующий рабочий день и сортировка |
 | `src/features/tasks/` | Формы, список задач и общие действия |
 | `src/mocks/timesheet.ts` | Алгоритм построения табеля и кодов |
